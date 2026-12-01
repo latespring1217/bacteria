@@ -44,8 +44,6 @@
   <script>
     const viewer = document.getElementById("viewer");
     const image = document.getElementById("image");
-    const imageListUrl = "https://api.github.com/repos/latespring1217/bacteria/contents/images2";
-    let imagePaths = [];
     let currentIndex = 0;
     let isLoading = false;
 
@@ -59,42 +57,23 @@
         isLoading = false;
       };
       nextImage.onerror = () => {
-        console.error(`画像を読み込めませんでした: ${imagePaths[index]}`);
-        isLoading = false;
+        if (index !== 1) {
+          showImage(1);
+        } else {
+          image.style.display = "none";
+          isLoading = false;
+        }
       };
-      nextImage.src = imagePaths[index];
+      nextImage.src = `images2/image_${String(index).padStart(2, "0")}.JPG`;
     }
 
     viewer.addEventListener("click", () => {
-      if (!isLoading && imagePaths.length > 0) {
-        showImage((currentIndex + 1) % imagePaths.length);
+      if (!isLoading) {
+        showImage(currentIndex + 1);
       }
     });
 
-    async function loadImages() {
-      try {
-        const response = await fetch(imageListUrl);
-        if (!response.ok) {
-          throw new Error(`画像一覧の取得に失敗しました: HTTP ${response.status}`);
-        }
-
-        const files = await response.json();
-        imagePaths = files
-          .filter(file => file.type === "file" && /\.(avif|gif|jpe?g|png|webp)$/i.test(file.name))
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }))
-          .map(file => `images2/${encodeURIComponent(file.name)}`);
-
-        if (imagePaths.length === 0) {
-          throw new Error("images2 フォルダーに画像がありません。");
-        }
-
-        showImage(0);
-      } catch (error) {
-        console.error("画像を読み込めませんでした。", error);
-      }
-    }
-
-    loadImages();
+    showImage(1);
   </script>
 </body>
 </html>
