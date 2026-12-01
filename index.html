@@ -47,6 +47,13 @@
     let currentIndex = 0;
     let isLoading = false;
 
+    function centerImage() {
+      viewer.scrollLeft = (viewer.scrollWidth - viewer.clientWidth) / 2;
+    }
+
+    image.addEventListener("load", centerImage);
+    window.addEventListener("resize", centerImage);
+
     function showImage(index) {
       isLoading = true;
       const nextImage = new Image();
